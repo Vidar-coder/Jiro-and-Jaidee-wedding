@@ -165,7 +165,7 @@ const HASHTAGS = ["#JIROnlyOneforJaidee"," #MadeJashforJiro"] // official weddin
 // Guest dress code colors — also shown in the "Dress Code" gentle reminder
 
 const DRESS_CODE_PALETTE: AttireColor[] = [
-  { name: "Deep Burgundy", hex: "#821B35" },
+  { name: "Fuchsia Pink", hex: "#D81B60" },
   { name: "Silver Gray", hex: "#BFC0C5" },
   { name: "Champagne Beige", hex: "#C7A68D" },
   { name: "Classic Black", hex: "#252326" },
