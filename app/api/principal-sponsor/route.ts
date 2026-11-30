@@ -157,19 +157,22 @@ export async function PUT(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     const body = await request.json()
-    const { MalePrincipalSponsor } = body
+    const { MalePrincipalSponsor, FemalePrincipalSponsor } = body
+    const maleSponsor = typeof MalePrincipalSponsor === 'string' ? MalePrincipalSponsor.trim() : ''
+    const femaleSponsor = typeof FemalePrincipalSponsor === 'string' ? FemalePrincipalSponsor.trim() : ''
 
     // Validation
-    if (!MalePrincipalSponsor || typeof MalePrincipalSponsor !== 'string') {
+    if (!maleSponsor && !femaleSponsor) {
       return NextResponse.json(
-        { error: 'MalePrincipalSponsor is required' },
+        { error: 'At least one sponsor name is required for deletion' },
         { status: 400 }
       )
     }
 
     const deleteData = {
       action: 'delete',
-      MalePrincipalSponsor: MalePrincipalSponsor.trim(),
+      MalePrincipalSponsor: maleSponsor,
+      FemalePrincipalSponsor: femaleSponsor,
     }
 
     const response = await fetch(sponsorSheet(request).scriptUrl, {
@@ -185,6 +188,13 @@ export async function DELETE(request: NextRequest) {
     }
 
     const data = await response.json()
+    // Apps Script returns JSON errors with HTTP 200, so check the body too.
+    if (data?.error || data?.success === false || data?.status === 'error') {
+      return NextResponse.json(
+        { error: data.error || data.message || 'Failed to delete principal sponsor' },
+        { status: 502 }
+      )
+    }
     invalidateSponsorCaches()
     return NextResponse.json(data, { status: 200 })
   } catch (error) {
