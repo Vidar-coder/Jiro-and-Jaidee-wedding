@@ -1,3 +1,5 @@
+import { createRequestTimeout } from "@/lib/request-timeout"
+
 const CLIENT_TTL_MS = 30_000
 const REQUEST_TIMEOUT_MS = 15_000
 const MAX_ATTEMPTS = 3
@@ -73,10 +75,11 @@ async function requestList(url: string): Promise<unknown[]> {
   let lastError: unknown
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const timeout = createRequestTimeout(REQUEST_TIMEOUT_MS)
     try {
       const response = await fetch(url, {
         cache: "no-store",
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        signal: timeout.signal,
       })
       const data: unknown = await response.json().catch(() => null)
       if (response.ok && Array.isArray(data)) {
@@ -89,6 +92,8 @@ async function requestList(url: string): Promise<unknown[]> {
       lastError = new Error(`API list is not ready (${response.status})`)
     } catch (error) {
       lastError = error
+    } finally {
+      timeout.clear()
     }
 
     if (attempt < MAX_ATTEMPTS - 1) {

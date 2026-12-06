@@ -75,11 +75,16 @@ function normalizeGuest(guest: Record<string, unknown>): Guest | null {
     : []
 
   return {
-    id: text(guest.id) || name,
+    id: typeof guest.id === "number" && Number.isFinite(guest.id)
+      ? guest.id
+      : text(guest.id) || name,
     name,
     role: text(guest.role) || "Guest",
     email: text(guest.email),
-    contact: text(guest.contact),
+    // Sheets treats phone cells without a leading + as numbers.
+    contact: typeof guest.contact === "number" && Number.isFinite(guest.contact)
+      ? String(guest.contact)
+      : text(guest.contact),
     message: text(guest.message),
     allowedGuests: Number.isFinite(parsedAllowedGuests) && parsedAllowedGuests > 0
       ? parsedAllowedGuests

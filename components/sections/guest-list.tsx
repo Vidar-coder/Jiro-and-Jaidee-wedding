@@ -28,6 +28,7 @@ import { useSiteConfig } from "@/hooks/use-site-config"
 import { modalTitleSize, sectionType, welcomeTitleSize } from "@/lib/section-typography"
 import { fetchUntilReady, isAbortError } from "@/lib/fetch-until-ready"
 import { fetchInvitationList, invalidateInvitationData, readCachedInvitationList } from "@/lib/invitation-data"
+import { createRequestTimeout } from "@/lib/request-timeout"
 import { TintedDeco } from "@/components/tinted-deco"
 
 const theSeasons = localFont({
@@ -464,13 +465,14 @@ export function GuestList() {
     const guestCount = formData.RSVP === "Yes" ? selectedGuest.AllowedGuests.toString() : "0"
     const status = formData.RSVP === "Yes" ? "confirmed" : formData.RSVP === "No" ? "declined" : "pending"
 
+    const timeout = createRequestTimeout(30_000)
     try {
       const response = await fetch("/api/guests", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
-        signal: AbortSignal.timeout(30_000),
+        signal: timeout.signal,
         body: JSON.stringify({
           id: String(selectedGuest.id),
           name: formData.Name,
@@ -500,6 +502,8 @@ export function GuestList() {
       setError(copy.messages.submitFailed)
       setIsLoading(false)
       return
+    } finally {
+      timeout.clear()
     }
 
     setError(null)
