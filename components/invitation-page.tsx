@@ -12,6 +12,7 @@ import { Navbar } from "@/components/navbar"
 import { AppState } from "@/components/types"
 import { prefetchInvitationData } from "@/lib/invitation-data"
 import { useSiteConfig } from "@/hooks/use-site-config"
+import { useEnhancedGraphics } from "@/hooks/use-enhanced-graphics"
 import { WeddingPlaylist } from "@/components/sections/wedding-playlist"
 import { PlainBubbles } from "@/components/loader/PlainBubbles"
 import { SectionBackdrop } from "@/components/section-backdrop"
@@ -115,6 +116,7 @@ export function InvitationPage({ sponsorsList, showEntourage = true }: Invitatio
     return AppState.LOADING
   })
   const siteConfig = useSiteConfig()
+  const enhancedGraphics = useEnhancedGraphics()
   const enableDecor = process.env.NEXT_PUBLIC_ENABLE_DECOR !== 'false'
   const [showInvitation, setShowInvitation] = useState(false)
   const [loadingOverlayVisible, setLoadingOverlayVisible] = useState(
@@ -276,13 +278,13 @@ export function InvitationPage({ sponsorsList, showEntourage = true }: Invitatio
                     <div className="h-full w-full bg-[var(--color-welcome-bg-soft)]" />
                   }
                 >
-                  <Silk
+                  {detailsVisible && enhancedGraphics ? <Silk
                     speed={8}
                     scale={0.9}
                     color={SILK_COLOR}
                     noiseIntensity={0}
                     rotation={0.3}
-                  />
+                  /> : <div className="h-full w-full" style={{ background: `linear-gradient(135deg, ${SILK_COLOR}, #f3d4c7 55%, ${SILK_COLOR})` }} />}
                 </Suspense>
               </motion.div>
             )}

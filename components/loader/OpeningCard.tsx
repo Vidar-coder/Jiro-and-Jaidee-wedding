@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { preload } from 'react-dom';
 import { useReducedMotion } from 'motion/react';
 import { useSiteConfig } from '@/hooks/use-site-config';
+import { useEnhancedGraphics } from '@/hooks/use-enhanced-graphics';
 import { siteConfig as defaultSiteConfig } from '@/content/site';
 import { GoldGlint } from './GoldGlint';
 import './opening-card.css';
@@ -87,6 +88,7 @@ export const OpeningCard: React.FC<OpeningCardProps> = ({ onOpenStart, onOpened,
   }
 
   const reduceMotion = useReducedMotion();
+  const enhancedGraphics = useEnhancedGraphics();
   const [opening, setOpening] = useState(false);
   // Falls back to the CSS shimmer when WebGL (or the gold map) isn't available
   const [glintFallback, setGlintFallback] = useState(false);
@@ -124,7 +126,7 @@ export const OpeningCard: React.FC<OpeningCardProps> = ({ onOpenStart, onOpened,
 
   return (
     <div
-      className={`opening-card${mobileOnly ? ' opening-card--mobile-only' : ''}${opening ? ' is-opening' : ''}${reduceMotion ? ' is-reduced-motion' : ''}${glintFallback || !IMG.goldMap ? ' opening-card--no-glint' : ''}`}
+      className={`opening-card${mobileOnly ? ' opening-card--mobile-only' : ''}${opening ? ' is-opening' : ''}${reduceMotion ? ' is-reduced-motion' : ''}${!enhancedGraphics || glintFallback || !IMG.goldMap ? ' opening-card--no-glint' : ''}`}
       style={
         {
           '--oc-card': IMG.card ? `url("${IMG.card}")` : 'none',
@@ -188,7 +190,7 @@ export const OpeningCard: React.FC<OpeningCardProps> = ({ onOpenStart, onOpened,
         )}
 
         {/* Light running up through the gold filigree on tap (CSS shimmer as a fallback) */}
-        {!reduceMotion && !glintFallback && IMG.goldMap && (
+        {enhancedGraphics && !reduceMotion && !glintFallback && IMG.goldMap && (
           <GoldGlint
             src={IMG.goldMap}
             media={mobileOnly ? OPENING_CARD_MOBILE_MEDIA : undefined}
